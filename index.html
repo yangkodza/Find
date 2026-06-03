@@ -3,17 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Couple Tracker PRO ❤️</title>
+    <title>Couple Tracker FREE ❤️</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <style> #map { height: 100vh; width: 100%; } </style>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style> 
+        #map { height: 100vh; width: 100%; } 
+        /* ตกแต่งสไตล์ตัว Emoji บนแผนที่ให้เด่นลอยขึ้นมา */
+        .emoji-marker {
+            font-size: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased">
 
-    <div id="role-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-tr from-slate-900 via-pink-950 to-purple-950 p-6">
+    <div id="role-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-gradient-to-tr from-slate-900 via-pink-950 to-purple-950 p-6">
         <div class="text-center mb-10">
             <span class="text-7xl drop-shadow-[0_0_15px_rgba(244,63,94,0.6)]">🏍️💞</span>
-            <h1 class="text-4xl font-black mt-4 tracking-tight bg-gradient-to-r from-rose-400 to-purple-400 bg-clip-text text-transparent">Couple Tracker PRO</h1>
-            <p class="text-slate-400 mt-2 text-sm">ระบบติดตามและเปลี่ยนสถานะอัจฉริยะ</p>
+            <h1 class="text-4xl font-black mt-4 tracking-tight bg-gradient-to-r from-rose-400 to-purple-400 bg-clip-text text-transparent">Couple Tracker FREE</h1>
+            <p class="text-slate-400 mt-2 text-sm">ระบบติดตามแฟน (เวอร์ชันฟรี ไม่ต้องผุกบัตร)</p>
         </div>
         <div class="w-full max-w-sm space-y-4">
             <button onclick="startApp('user_boyfriend', 'user_girlfriend')" class="w-full bg-slate-900 border border-slate-700 text-slate-100 hover:border-pink-500 font-bold py-4 px-6 rounded-2xl shadow-xl active:scale-95 transition-all text-lg flex items-center justify-center gap-3">
@@ -28,7 +39,7 @@
     <div class="relative w-full h-screen">
         <div id="map"></div>
 
-        <div class="absolute bottom-6 left-4 right-4 bg-slate-900/90 border border-slate-800 backdrop-blur-md shadow-2xl rounded-3xl p-5 max-w-md mx-auto z-40">
+        <div class="absolute bottom-6 left-4 right-4 bg-slate-900/90 border border-slate-800 backdrop-blur-md shadow-2xl rounded-3xl p-5 max-w-md mx-auto z-[1000]">
             <div class="space-y-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
@@ -59,7 +70,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // 🔧 [จุดแก้ไขที่ 1] ใส่ค่า Firebase Config ของพี่ตรงนี้เหมือนเดิม
+        // 🔧 [จุดแก้ไขที่ 1] ใส่ค่า Firebase Config ของพี่ตรงนี้เหมือนเดิมเลยครับ
         const firebaseConfig = {
             apiKey: "YOUR_API_KEY",
             authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
@@ -72,8 +83,8 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // 🔧 [จุดแก้ไขที่ 2] พิกัดบ้านของพี่
-        const homeLocation = { lat: 13.7600, lng: 100.5100 }; 
+        // 🔧 [จุดแก้ไขที่ 2] พิกัดบ้านของพี่ (ละติจูด, ลองจิจูด)
+        const homeLocation = [13.7600, 100.5100]; 
         const homeRadius = 60; // รัศมีรอบบ้าน (เมตร)
 
         let map, myMarker, partnerMarker;
@@ -88,27 +99,25 @@
         }
 
         function initMapAndTracking() {
-            // โหลดแผนที่ธีมดาร์ก (Cyberpunk สไตล์ จะได้เห็นหมุด Emoji ชัดๆ สีไม่กลืนกับถนน)
-            map = new google.maps.Map(document.getElementById("map"), {
-                zoom: 16,
-                center: homeLocation,
-                disableDefaultUI: true,
-                zoomControl: true,
-                styles: [
-                    { "elementType": "geometry", "stylers": [{ "color": "#0f172a" }] },
-                    { "elementType": "labels.text.fill", "stylers": [{ "color": "#94a3b8" }] },
-                    { "elementType": "labels.text.stroke", "stylers": [{ "color": "#0f172a" }] },
-                    { "featureType": "road", "elementType": "geometry", "stylers": [{ "color": "#1e293b" }] },
-                    { "featureType": "water", "elementType": "geometry", "stylers": [{ "color": "#1e1b4b" }] }
-                ]
-            });
+            // โดนโหลดแผนที่ด้วย Leaflet (พิกัดเริ่มต้นคือพิกัดบ้าน)
+            map = L.map('map', { zoomControl: false }).setView(homeLocation, 16);
 
-            // วาดวงแหวนอาณาเขตบ้าน (สีเขียวสะท้อนแสง)
-            new google.maps.Circle({
-                strokeColor: "#10B981", strokeOpacity: 0.4, strokeWeight: 1,
-                fillColor: "#10B981", fillOpacity: 0.08,
-                map: map, center: homeLocation, radius: homeRadius,
-            });
+            // ใช้สกินแผนที่ธีมดาร์ก (CartoDB Dark Matter) สวย คลีน และฟรี ไม่ต้องใช้คีย์
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            // วาดวงกลมรัศมีบ้านสีเขียว
+            L.circle(homeLocation, {
+                color: '#10B981',
+                fillColor: '#10B981',
+                fillOpacity: 0.1,
+                radius: homeRadius
+            }).addTo(map);
+
+            // หมุดบ้านแบบถาวร
+            const homeIcon = L.divIcon({ html: '🏠', className: 'emoji-marker', iconSize: [40, 40] });
+            L.marker(homeLocation, { icon: homeIcon }).addTo(map);
 
             if (navigator.geolocation) {
                 navigator.geolocation.watchPosition(updateMyLocation, handleLocationError, {
@@ -119,90 +128,75 @@
             listenToPartner();
         }
 
-        // 🚀 ฟังก์ชันอัปเดตและแปลงร่างหมุดของเรา
+        // 🚀 ฟังก์ชันติดตามตัวและคำนวณระยะทาง
         async function updateMyLocation(position) {
             const myLat = position.coords.latitude;
             const myLng = position.coords.longitude;
-            const myLatLng = { lat: myLat, lng: myLng };
+            const myLatLng = [myLat, myLng];
 
-            const distanceToHome = google.maps.geometry.spherical.computeDistanceBetween(
-                new google.maps.LatLng(myLat, myLng),
-                new google.maps.LatLng(homeLocation.lat, homeLocation.lng)
-            );
+            // คำนวณระยะทางจากบ้านด้วยระบบของ Leaflet (หน่วยเป็นเมตร)
+            const distanceToHome = map.distance(myLatLng, homeLocation);
 
-            // คำนวณสถานะและไอคอนแบบ Dynamic
             let status = "กำลังเดินทาง 🏍️💨";
             let emojiIcon = "🏍️💨"; 
 
             if (distanceToHome <= homeRadius) {
                 status = "อยู่บ้านพักผ่อนครับ 🏠💤";
-                emojiIcon = "🏠💤"; // เปลี่ยนร่างหมุดเป็นรูปบ้านเมื่อถึงบ้าน
+                emojiIcon = "🏠💤"; // เปลี่ยนร่างไอคอนอัตโนมัติ
             }
 
             document.getElementById("my-status").innerText = status;
-            map.setCenter(myLatLng);
+            map.panTo(myLatLng); // เลื่อนแผ่นที่ตามตัวเรา
 
-            // อัปเดตตัวหมุดแปลกใหม่บนแผนที่
+            // สร้างหรือย้ายหมุดของเรา
+            const myIcon = L.divIcon({ html: emojiIcon, className: 'emoji-marker', iconSize: [40, 40] });
             if (!myMarker) {
-                myMarker = new google.maps.Marker({
-                    position: myLatLng,
-                    map: map,
-                    label: { text: emojiIcon, fontSize: "32px" },
-                    icon: { path: google.maps.SymbolPath.CIRCLE, scale: 0 }
-                });
+                myMarker = L.marker(myLatLng, { icon: myIcon }).addTo(map);
             } else {
-                myMarker.setPosition(myLatLng);
-                myMarker.setLabel({ text: emojiIcon, fontSize: "32px" }); // บังคับอัปเดตรูปหมุดทันทีที่เปลี่ยนสถานะ
+                myMarker.setLatLng(myLatLng);
+                myMarker.setIcon(myIcon);
             }
 
-            // อัปเดตขึ้น Firebase
+            // ส่งค่าขึ้น Firebase
             await setDoc(doc(db, "locations", currentUserId), {
                 latitude: myLat, longitude: myLng,
-                status: status, icon: emojiIcon, // ส่งตัวไอคอนขึ้นไปให้ฝั่งแฟนเห็นด้วย
+                status: status, icon: emojiIcon,
                 last_updated: serverTimestamp()
             }, { merge: true });
         }
 
-        // 💘 ฟังก์ชันดักฟังแฟน และดึงร่างหมุดล่าสุดมาแสดง
+        // 💘 ฟังก์ชันดักฟังพิกัดแฟน
         function listenToPartner() {
             onSnapshot(doc(db, "locations", partnerId), (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    partnerLatestLatLng = { lat: data.latitude, lng: data.longitude };
+                    partnerLatestLatLng = [data.latitude, data.longitude];
                     
                     document.getElementById("partner-status").innerText = data.status || "ออนไลน์";
-                    
-                    // ใช้ไอคอนที่ส่งมาจากฝั่งแฟน ถ้าแฟนไม่อยู่บ้านก็จะเป็นรูปปกติ แต่ถ้าแฟนถึงบ้านหมุดแฟนก็จะเป็นรูปบ้านเช่นกัน
                     let partnerEmoji = data.icon || "💖👧"; 
 
+                    const partnerIcon = L.divIcon({ html: partnerEmoji, className: 'emoji-marker', iconSize: [40, 40] });
                     if (!partnerMarker) {
-                        partnerMarker = new google.maps.Marker({
-                            position: partnerLatestLatLng,
-                            map: map,
-                            label: { text: partnerEmoji, fontSize: "32px" },
-                            icon: { path: google.maps.SymbolPath.CIRCLE, scale: 0 }
-                        });
+                        partnerMarker = L.marker(partnerLatestLatLng, { icon: partnerIcon }).addTo(map);
                     } else {
-                        partnerMarker.setPosition(partnerLatestLatLng);
-                        partnerMarker.setLabel({ text: partnerEmoji, fontSize: "32px" });
+                        partnerMarker.setLatLng(partnerLatestLatLng);
+                        partnerMarker.setIcon(partnerIcon);
                     }
                 }
             });
         }
 
-        // 🚗 ฟังก์ชัน Deep Link เปิด Google Maps นำทางสากล
+        // 🚗 ฟังก์ชันเปิด Google Maps หลักของเครื่องเพื่อนำทาง
         window.navigateToPartner = function() {
             if (partnerLatestLatLng) {
-                const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${partnerLatestLatLng.lat},${partnerLatestLatLng.lng}`;
+                const googleMapsUrl = `http://googleusercontent.com/maps.google.com/4{partnerLatestLatLng[0]},${partnerLatestLatLng[1]}`;
                 window.open(googleMapsUrl, '_blank');
             } else {
                 alert("ยังไม่พบตำแหน่งของแฟนในระบบครับพี่!");
             }
         }
 
-        function handleLocationError(error) { console.log(error.message); }
+        function handleLocationError(error) { console.log("GPS Error: " + error.message); }
     </script>
-
-    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=geometry"></script>
 </body>
 </html>
