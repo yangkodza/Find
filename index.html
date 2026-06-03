@@ -4,33 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Couple Tracker FREE ❤️</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CoupleApp">
+    
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
     <style> 
         #map { height: 100vh; width: 100%; } 
-        /* ตกแต่งสไตล์ตัว Emoji บนแผนที่ให้เด่นลอยขึ้นมา */
+        /* ปรับสไตล์ตัว Emoji ให้อยู่กึ่งกลางหมุดพอดี */
         .emoji-marker {
             font-size: 32px;
             display: flex;
             justify-content: center;
             align-items: center;
+            white-space: nowrap;
         }
     </style>
+    
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Couple%20Tracker%22%2C%22short_name%22%3A%22CoupleApp%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%22%7D">
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+<body class="bg-slate-100 text-slate-800 font-sans antialiased">
 
-    <div id="role-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-gradient-to-tr from-slate-900 via-pink-950 to-purple-950 p-6">
+    <button id="install-btn" class="hidden fixed top-4 left-4 z-[9999] bg-white text-slate-800 font-bold py-2 px-4 rounded-full shadow-md text-xs border border-slate-200 flex items-center gap-2">
+        📲 ติดตั้งแอปนี้ลงมือถือ
+    </button>
+
+    <div id="role-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-gradient-to-tr from-slate-100 via-pink-50 to-purple-50 p-6">
         <div class="text-center mb-10">
-            <span class="text-7xl drop-shadow-[0_0_15px_rgba(244,63,94,0.6)]">🏍️💞</span>
-            <h1 class="text-4xl font-black mt-4 tracking-tight bg-gradient-to-r from-rose-400 to-purple-400 bg-clip-text text-transparent">Couple Tracker FREE</h1>
-            <p class="text-slate-400 mt-2 text-sm">ระบบติดตามแฟน (เวอร์ชันฟรี ไม่ต้องผุกบัตร)</p>
+            <span class="text-7xl drop-shadow-md">🏍️💞</span>
+            <h1 class="text-4xl font-black mt-4 tracking-tight bg-gradient-to-r from-rose-600 to-purple-600 bg-clip-text text-transparent">Couple Tracker</h1>
+            <p class="text-slate-500 mt-2 text-sm">ระบบติดตามแฟน (เวอร์ชันโหมดกลางวัน)</p>
         </div>
         <div class="w-full max-w-sm space-y-4">
-            <button onclick="startApp('user_boyfriend', 'user_girlfriend')" class="w-full bg-slate-900 border border-slate-700 text-slate-100 hover:border-pink-500 font-bold py-4 px-6 rounded-2xl shadow-xl active:scale-95 transition-all text-lg flex items-center justify-center gap-3">
+            <button onclick="startApp('user_boyfriend', 'user_girlfriend')" class="w-full bg-white border border-slate-200 text-slate-700 hover:border-pink-500 font-bold py-4 px-6 rounded-2xl shadow-md active:scale-95 transition-all text-lg flex items-center justify-center gap-3">
                 👦 ฝั่งแฟนหนุ่ม (Rider)
             </button>
-            <button onclick="startApp('user_girlfriend', 'user_boyfriend')" class="w-full bg-slate-900 border border-slate-700 text-slate-100 hover:border-purple-500 font-bold py-4 px-6 rounded-2xl shadow-xl active:scale-95 transition-all text-lg flex items-center justify-center gap-3">
+            <button onclick="startApp('user_girlfriend', 'user_boyfriend')" class="w-full bg-white border border-slate-200 text-slate-700 hover:border-purple-500 font-bold py-4 px-6 rounded-2xl shadow-md active:scale-95 transition-all text-lg flex items-center justify-center gap-3">
                 👩 ฝั่งแฟนสาว
             </button>
         </div>
@@ -39,27 +51,27 @@
     <div class="relative w-full h-screen">
         <div id="map"></div>
 
-        <div class="absolute bottom-6 left-4 right-4 bg-slate-900/90 border border-slate-800 backdrop-blur-md shadow-2xl rounded-3xl p-5 max-w-md mx-auto z-[1000]">
+        <div class="absolute bottom-6 left-4 right-4 bg-white/95 border border-slate-200 backdrop-blur-md shadow-xl rounded-3xl p-5 max-w-md mx-auto z-[1000]">
             <div class="space-y-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
-                        <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">ฉันตอนนี้</p>
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 shadow-md"></span>
+                        <p class="text-slate-500 text-xs font-semibold uppercase tracking-wider">ฉันตอนนี้</p>
                     </div>
-                    <span id="my-status" class="text-cyan-400 font-bold text-xs bg-cyan-950/80 px-3 py-1 rounded-full border border-cyan-800">กำลังหาพิกัด...</span>
+                    <span id="my-status" class="text-cyan-600 font-bold text-xs bg-cyan-50 px-3 py-1 rounded-full border border-cyan-200">กำลังหาพิกัด...</span>
                 </div>
                 
-                <hr class="border-slate-800">
+                <hr class="border-slate-100">
                 
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#f43f5e]"></span>
-                        <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">แฟนตอนนี้</p>
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-md"></span>
+                        <p class="text-slate-500 text-xs font-semibold uppercase tracking-wider">แฟนตอนนี้</p>
                     </div>
-                    <span id="partner-status" class="text-rose-400 font-bold text-xs bg-rose-950/80 px-3 py-1 rounded-full border border-rose-800">ออฟไลน์</span>
+                    <span id="partner-status" class="text-rose-600 font-bold text-xs bg-rose-50 px-3 py-1 rounded-full border border-rose-200">ออฟไลน์</span>
                 </div>
 
-                <button onclick="navigateToPartner()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-950/50 text-sm transition-all active:scale-95 flex items-center justify-center gap-2 mt-2">
+                <button onclick="navigateToPartner()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-3 px-4 rounded-xl shadow-md text-sm transition-all active:scale-95 flex items-center justify-center gap-2 mt-2">
                     🚀 เปิดแผนที่นำทางไปหาแฟน
                 </button>
             </div>
@@ -70,22 +82,23 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // 🔧 [จุดแก้ไขที่ 1] ใส่ค่า Firebase Config ของพี่ตรงนี้เหมือนเดิมเลยครับ
-        const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT_ID.appspot.com",
-            messagingSenderId: "YOUR_SENDER_ID",
-            appId: "YOUR_APP_ID"
+        // 🔧 [จุดแก้ไขที่ 1] วางค่า Firebase Config ของพี่เหมือนเดิมเลยครับ
+const firebaseConfig = {
+  apiKey: "AIzaSyDnGG3vVNJvb1Xh7TjZYyD5uwZYO1KZfDU",
+  authDomain: "find-80ef2.firebaseapp.com",
+  projectId: "find-80ef2",
+  storageBucket: "find-80ef2.firebasestorage.app",
+  messagingSenderId: "109312481378",
+  appId: "1:109312481378:web:1359eb98a44c1eed9dd93b",
+  measurementId: "G-T81EBS1YPT"
         };
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // 🔧 [จุดแก้ไขที่ 2] พิกัดบ้านของพี่ (ละติจูด, ลองจิจูด)
+        // 🔧 [จุดแก้ไขที่ 2] พิกัดบ้านของพี่
         const homeLocation = [13.7600, 100.5100]; 
-        const homeRadius = 60; // รัศมีรอบบ้าน (เมตร)
+        const homeRadius = 60; 
 
         let map, myMarker, partnerMarker;
         let currentUserId, partnerId;
@@ -99,42 +112,33 @@
         }
 
         function initMapAndTracking() {
-            // โดนโหลดแผนที่ด้วย Leaflet (พิกัดเริ่มต้นคือพิกัดบ้าน)
             map = L.map('map', { zoomControl: false }).setView(homeLocation, 16);
 
-            // ใช้สกินแผนที่ธีมดาร์ก (CartoDB Dark Matter) สวย คลีน และฟรี ไม่ต้องใช้คีย์
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            // 🗺️ เปลี่ยนตรงนี้: ใช้สกินแผนที่โหมดกลางวันมาตรฐาน (Voyager) คลีนๆ ละมุนตา
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
                 attribution: '&copy; OpenStreetMap'
             }).addTo(map);
 
-            // วาดวงกลมรัศมีบ้านสีเขียว
             L.circle(homeLocation, {
-                color: '#10B981',
-                fillColor: '#10B981',
-                fillOpacity: 0.1,
-                radius: homeRadius
+                color: '#10B981', fillColor: '#10B981', fillOpacity: 0.1, radius: homeRadius
             }).addTo(map);
 
-            // หมุดบ้านแบบถาวร
             const homeIcon = L.divIcon({ html: '🏠', className: 'emoji-marker', iconSize: [40, 40] });
             L.marker(homeLocation, { icon: homeIcon }).addTo(map);
 
             if (navigator.geolocation) {
                 navigator.geolocation.watchPosition(updateMyLocation, handleLocationError, {
-                    enableHighAccuracy: true,
-                    maximumAge: 0
+                    enableHighAccuracy: true, maximumAge: 0
                 });
             }
             listenToPartner();
         }
 
-        // 🚀 ฟังก์ชันติดตามตัวและคำนวณระยะทาง
         async function updateMyLocation(position) {
             const myLat = position.coords.latitude;
             const myLng = position.coords.longitude;
             const myLatLng = [myLat, myLng];
 
-            // คำนวณระยะทางจากบ้านด้วยระบบของ Leaflet (หน่วยเป็นเมตร)
             const distanceToHome = map.distance(myLatLng, homeLocation);
 
             let status = "กำลังเดินทาง 🏍️💨";
@@ -142,14 +146,13 @@
 
             if (distanceToHome <= homeRadius) {
                 status = "อยู่บ้านพักผ่อนครับ 🏠💤";
-                emojiIcon = "🏠💤"; // เปลี่ยนร่างไอคอนอัตโนมัติ
+                emojiIcon = "🏠💤";
             }
 
             document.getElementById("my-status").innerText = status;
-            map.panTo(myLatLng); // เลื่อนแผ่นที่ตามตัวเรา
+            map.panTo(myLatLng);
 
-            // สร้างหรือย้ายหมุดของเรา
-            const myIcon = L.divIcon({ html: emojiIcon, className: 'emoji-marker', iconSize: [40, 40] });
+            const myIcon = L.divIcon({ html: emojiIcon, className: 'emoji-marker', iconSize: [50, 50] });
             if (!myMarker) {
                 myMarker = L.marker(myLatLng, { icon: myIcon }).addTo(map);
             } else {
@@ -157,15 +160,11 @@
                 myMarker.setIcon(myIcon);
             }
 
-            // ส่งค่าขึ้น Firebase
             await setDoc(doc(db, "locations", currentUserId), {
-                latitude: myLat, longitude: myLng,
-                status: status, icon: emojiIcon,
-                last_updated: serverTimestamp()
+                latitude: myLat, longitude: myLng, status: status, icon: emojiIcon, last_updated: serverTimestamp()
             }, { merge: true });
         }
 
-        // 💘 ฟังก์ชันดักฟังพิกัดแฟน
         function listenToPartner() {
             onSnapshot(doc(db, "locations", partnerId), (docSnap) => {
                 if (docSnap.exists()) {
@@ -175,7 +174,7 @@
                     document.getElementById("partner-status").innerText = data.status || "ออนไลน์";
                     let partnerEmoji = data.icon || "💖👧"; 
 
-                    const partnerIcon = L.divIcon({ html: partnerEmoji, className: 'emoji-marker', iconSize: [40, 40] });
+                    const partnerIcon = L.divIcon({ html: partnerEmoji, className: 'emoji-marker', iconSize: [50, 50] });
                     if (!partnerMarker) {
                         partnerMarker = L.marker(partnerLatestLatLng, { icon: partnerIcon }).addTo(map);
                     } else {
@@ -186,17 +185,36 @@
             });
         }
 
-        // 🚗 ฟังก์ชันเปิด Google Maps หลักของเครื่องเพื่อนำทาง
         window.navigateToPartner = function() {
             if (partnerLatestLatLng) {
-                const googleMapsUrl = `http://googleusercontent.com/maps.google.com/4{partnerLatestLatLng[0]},${partnerLatestLatLng[1]}`;
+                const googleMapsUrl = `http://googleusercontent.com/maps.google.com/5{partnerLatestLatLng[0]},${partnerLatestLatLng[1]}`;
                 window.open(googleMapsUrl, '_blank');
             } else {
                 alert("ยังไม่พบตำแหน่งของแฟนในระบบครับพี่!");
             }
         }
 
-        function handleLocationError(error) { console.log("GPS Error: " + error.message); }
+        function handleLocationError(error) { console.log(error.message); }
+    </script>
+
+    <script>
+        let deferredPrompt;
+        const installBtn = document.getElementById('install-btn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.classList.remove('hidden'); // โชว์ปุ่มติดตั้งถ้าเป็นระบบ Android/Chrome
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') { installBtn.classList.add('hidden'); }
+                deferredPrompt = null;
+            }
+        });
     </script>
 </body>
 </html>
