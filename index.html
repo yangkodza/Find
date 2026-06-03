@@ -36,7 +36,7 @@
         <div class="text-center mb-10">
             <span class="text-7xl drop-shadow-md">🏍️💞</span>
             <h1 class="text-4xl font-black mt-4 tracking-tight bg-gradient-to-r from-rose-600 to-purple-600 bg-clip-text text-transparent">Couple Tracker</h1>
-            <p class="text-slate-500 mt-2 text-sm">ระบบติดตามแฟน (เวอร์ชันโหมดกลางวัน)</p>
+            <p class="text-slate-500 mt-2 text-sm">ระบบติดตามแฟน (เวอร์ชันโหมดกลางวัน + แสดงชื่อสถานที่)</p>
         </div>
         <div class="w-full max-w-sm space-y-4">
             <button onclick="startApp('user_boyfriend', 'user_girlfriend')" class="w-full bg-white border border-slate-200 text-slate-700 hover:border-pink-500 font-bold py-4 px-6 rounded-2xl shadow-md active:scale-95 transition-all text-lg flex items-center justify-center gap-3">
@@ -82,7 +82,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // 🔧 [จุดแก้ไขที่ 1] วางค่า Firebase Config ของพี่เหมือนเดิมเลยครับ
+        // 🔧 [จุดแก้ไขที่ 1] วางค่า Firebase Config ของพี่ตรงนี้
 const firebaseConfig = {
   apiKey: "AIzaSyDnGG3vVNJvb1Xh7TjZYyD5uwZYO1KZfDU",
   authDomain: "find-80ef2.firebaseapp.com",
@@ -96,9 +96,9 @@ const firebaseConfig = {
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // 🔧 [จุดแก้ไขที่ 2] พิกัดบ้านของพี่
+        // 🔧 [จุดแก้ไขที่ 2] พิกัดบ้านของพี่ [ละติจูด, ลองจิจูด]
         const homeLocation = [12.613941, 102.103759]; 
-        const homeRadius = 100; 
+        const homeRadius = 60; 
 
         let map, myMarker, partnerMarker;
         let currentUserId, partnerId;
@@ -114,8 +114,8 @@ const firebaseConfig = {
         function initMapAndTracking() {
             map = L.map('map', { zoomControl: false }).setView(homeLocation, 16);
 
-            // 🗺️ เปลี่ยนตรงนี้: ใช้สกินแผนที่โหมดกลางวันมาตรฐาน (Voyager) คลีนๆ ละมุนตา
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            // 🗺️ เปิดสกินแบบแสดงชื่อสถานที่และรายละเอียดตึกซอยครบถ้วน (OpenStreetMap Standard)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '&copy; OpenStreetMap'
             }).addTo(map);
 
@@ -187,7 +187,7 @@ const firebaseConfig = {
 
         window.navigateToPartner = function() {
             if (partnerLatestLatLng) {
-                const googleMapsUrl = `http://googleusercontent.com/maps.google.com/5{partnerLatestLatLng[0]},${partnerLatestLatLng[1]}`;
+                const googleMapsUrl = `http://googleusercontent.com/maps.google.com/6{partnerLatestLatLng[0]},${partnerLatestLatLng[1]}`;
                 window.open(googleMapsUrl, '_blank');
             } else {
                 alert("ยังไม่พบตำแหน่งของแฟนในระบบครับพี่!");
@@ -204,7 +204,7 @@ const firebaseConfig = {
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            installBtn.classList.remove('hidden'); // โชว์ปุ่มติดตั้งถ้าเป็นระบบ Android/Chrome
+            installBtn.classList.remove('hidden'); 
         });
 
         installBtn.addEventListener('click', async () => {
